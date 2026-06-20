@@ -1,13 +1,14 @@
+import "dotenv/config"
 import express from 'express'
 
 // CREAR INSTANCIA
 const app = express();
-const PORT = 8000;
+const PORT = process.env.PORT
 
 // ESPECIFICAR JSON
 app.use(express.json());
 
-// COMO HACER LOS ENDPOINTS
+// ENDPOINTS
 app.get ("/", (req, res) => {
     // BUSCAR EN LA BASE DE DATOS
     console.log("Alguien consulto el endpoint...");
