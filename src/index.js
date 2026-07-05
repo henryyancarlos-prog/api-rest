@@ -3,6 +3,7 @@ import express from 'express'
 import restaurantRouter from "./routes/restaurant.routes.js"
 import authRouter from './routes/auth.routes.js'
 import {apikeyMiddleware} from "./middleware/apikey.middleware.js"
+import { errorMiddleware } from "./middleware/error.middleware.js"
 
 
 // CREAR INSTANCIA
@@ -18,6 +19,7 @@ app.use(apikeyMiddleware)
 // ENDPOINTS
 app.use("/api/auth", authRouter)
 app.use("/api", restaurantRouter)
+app.use(errorMiddleware)
 
 // CREAR EL SERVER
 app.listen(PORT, () => {
