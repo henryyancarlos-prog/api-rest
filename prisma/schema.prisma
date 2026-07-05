@@ -1,0 +1,54 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            Int           @id @default(autoincrement())
+  firstname     String
+  lastname      String
+  email         String        @unique
+  password      String
+  phone         String?
+  role          String        @default("CLIENTE") // "CLIENTE" o "ADMIN"
+  reservaciones Reservacion[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@map("users")
+}
+
+model Mesa {
+  id            Int           @id @default(autoincrement())
+  numero        Int           @unique
+  capacidad     Int
+  estado        String        @default("DISPONIBLE") // "DISPONIBLE", "OCUPADA", "INACTIVA"
+  reservaciones Reservacion[]
+
+  @@map("mesas")
+}
+
+model Reservacion {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  mesaId     Int
+  fecha      DateTime
+  hora       String   // Ejemplo: "12:00", "19:00"
+  comensales Int
+  estado     String   @default("PENDIENTE") // "PENDIENTE", "CONFIRMADA", "CANCELADA"
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mesa       Mesa     @relation(fields: [mesaId], references: [id], onDelete: Cascade)
+
+  @@map("reservaciones")
+}
