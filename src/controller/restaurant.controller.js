@@ -1,77 +1,98 @@
 import prisma from '../lib/prisma.js';
 
+
 // CONTROLADORES DE MESAS (TABLES)
 
 export const getMesas = async (req, res) => {
   try {
-    const { status } = req.query;
-    const tables = await prisma.table.findMany({
-      where: status ? { status } : {}
+    const { estado } = req.query; 
+    const mesas = await prisma.mesa.findMany({
+      where: estado ? { estado } : {}
     });
-    res.status(200).json(tables);
+    res.status(200).json({ success: true, data: mesas });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+export const getMesaById = async (req, res) => {
+  try {
+    const mesa = await prisma.mesa.findUnique({
+      where: { id: parseInt(req.params.id) }
+    });
+    if (!mesa) return res.status(404).json({ success: false, message: "Mesa no encontrada" });
+    res.status(200).json({ success: true, data: mesa });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
   }
 };
 
 export const createMesa = async (req, res) => {
   try {
-    if (req.user.role !== 'ADMIN') return res.status(403).json({ message: 'Access denied. Admin required.' });
-    const { number, capacity } = req.body;
-    const newTable = await prisma.table.create({
-      data: { number: parseInt(number), capacity: parseInt(capacity) }
+    const { numero, capacidad } = req.body;
+    const nuevaMesa = await prisma.mesa.create({
+      data: { 
+        numero: parseInt(numero), 
+        capacidad: parseInt(capacidad),
+        estado: 'DISPONIBLE'
+      }
     });
-    res.status(201).json(newTable);
+    res.status(201).json({ success: true, data: nuevaMesa });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ success: false, error: error.message });
   }
 };
-
 
 // CONTROLADORES DE RESERVACIONES (RESERVATIONS)
 
 export const createReservacion = async (req, res) => {
   try {
-    const { tableId, date, timeSlot, guests } = req.body;
-    const userId = req.user.id;
+    const { mesaId, fecha, hora, comensales } = req.body;
+    const fechaObj = new Date(fecha);
 
-    // Validar disponibilidad
-    const conflict = await prisma.reservation.findFirst({
+    // Validar disponibilidad de la mesa
+    const conflicto = await prisma.reservacion.findFirst({
       where: {
-        tableId: parseInt(tableId),
-        date: new Date(date),
-        timeSlot,
-        status: 'CONFIRMED'
+        mesaId: parseInt(mesaId),
+        fecha: fechaObj,
+        hora: hora,
+        estado: { not: 'CANCELADA' }
       }
     });
 
-    if (conflict) {
-      return res.status(400).json({ message: 'This table is already reserved for this date and time.' });
+    if (conflicto) {
+      return res.status(400).json({ 
+        success: false, 
+        message: "Lo sentimos, esta mesa ya tiene una reservación activa en este horario." 
+      });
     }
 
-    const newReservation = await prisma.reservation.create({
+    // Crear la reservación ligada al usuario autenticado
+    const nuevaReserva = await prisma.reservacion.create({
       data: {
-        userId,
-        tableId: parseInt(tableId),
-        date: new Date(date),
-        timeSlot,
-        guests: parseInt(guests)
+        userId: req.user.id,
+        mesaId: parseInt(mesaId),
+        fecha: fechaObj,
+        hora,
+        comensales: parseInt(comensales),
+        estado: 'PENDIENTE'
       }
     });
-    res.status(201).json(newReservation);
+
+    res.status(201).json({ success: true, data: nuevaReserva });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ success: false, error: error.message });
   }
 };
 
 export const getMisReservaciones = async (req, res) => {
   try {
-    const myReservations = await prisma.reservation.findMany({
+    const misReservas = await prisma.reservacion.findMany({
       where: { userId: req.user.id },
-      include: { table: true }
+      include: { mesa: true } 
     });
-    res.status(200).json(myReservations);
+    res.status(200).json({ success: true, data: misReservas });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ success: false, error: error.message });
   }
 };
