@@ -7,6 +7,8 @@ connectionString: process.env.DATABASE_URL
 })
 
 const adapter = new PrismaPg(pool)
-const prisma = new PrismaClient({adapter})
+const prisma = new PrismaClient({adapter: adapter})
+
+//console.log('Modelos disponibles en prisma:', Object.keys(prisma).filter(k => !k.startsWith('_') && !k.startsWith('$')))
 
 export default prisma

@@ -3,6 +3,7 @@ import {success, z} from 'zod'
 import bcrypt from 'bcryptjs'
 import prisma from '../lib/prisma.js'
 import jwt from 'jsonwebtoken'
+import {authMiddleware} from '../middleware/auth.middleware.js'
 
 const authRouter = Router()
 

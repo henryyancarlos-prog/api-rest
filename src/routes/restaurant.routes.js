@@ -1,9 +1,23 @@
 import {Router} from 'express'
-import prisma from "../lib/prisma.js"
+// import prisma from "../lib/prisma.js"
 import {z} from 'zod'
-import bcrypt from 'bcryptjs'
+// import bcrypt from 'bcryptjs'
 import {authMiddleware} from '../middleware/auth.middleware.js'
+import {apikeyMiddleware} from '../middleware/apikey.middleware.js'
 import {roleMiddleware} from '../middleware/role.middleware.js'
+
+import {
+  getMesas,
+  getMesaById,
+  createMesa,
+  updateMesa,
+  deleteMesa,
+  createReservacion,
+  getMisReservaciones,
+  getAllReservaciones,
+  updateEstadoReservacion,
+  cancelarReservacion
+} from '../controller/restaurant.controller.js';
 
 const restaurantRouter = Router()
 
@@ -33,7 +47,7 @@ const validate = (schema) => (req, res, next) => {
 // ENDPOINTS DE MESAS (/api/mesas)
 
 // GET /api/mesas -> Listar mesas (Público)
-restaurantRouter.get('/mesas', getMesas);
+restaurantRouter.get('/mesas', apikeyMiddleware, getMesas);
 
 // GET /api/mesas/:id -> Detalle de una mesa específica (Público)
 restaurantRouter.get('/mesas/:id', getMesaById);
@@ -46,7 +60,21 @@ restaurantRouter.post(
   validate(mesaSchema), 
   createMesa
 );
+// PUT /api/mesas/:id -> Actualizar mesa (Solo ADMIN)
+restaurantRouter.put(
+  '/mesas/:id',
+  authMiddleware,
+  roleMiddleware(['ADMIN']),
+  updateMesa
+);
 
+// DELETE /api/mesas/:id -> Desactivar mesa (Solo ADMIN)
+restaurantRouter.delete(
+  '/mesas/:id',
+  authMiddleware,
+  roleMiddleware(['ADMIN']),
+  deleteMesa
+);
 
 // ENDPOINTS DE RESERVACIONES (/api/reservaciones)
 
@@ -56,5 +84,28 @@ restaurantRouter.post('/reservaciones', authMiddleware, validate(reservacionSche
 
 // GET /api/reservaciones/mis -> Ver mis reservaciones (Protegido)
 restaurantRouter.get('/reservaciones/mis', authMiddleware, getMisReservaciones);
+// GET /api/reservaciones -> Todas las reservaciones (Solo ADMIN)
+restaurantRouter.get(
+  '/reservaciones',
+  authMiddleware,
+  roleMiddleware(['ADMIN']),
+  getAllReservaciones
+);
+
+// PUT /api/reservaciones/:id/estado -> Cambiar estado (Solo ADMIN)
+restaurantRouter.put(
+  '/reservaciones/:id/estado',
+  authMiddleware,
+  roleMiddleware(['ADMIN']),
+  updateEstadoReservacion
+);
+
+// DELETE /api/reservaciones/:id -> Cancelar propia reservación (Cliente)
+restaurantRouter.delete(
+  '/reservaciones/:id',
+  authMiddleware,
+  cancelarReservacion
+);
+
 
 export default restaurantRouter;

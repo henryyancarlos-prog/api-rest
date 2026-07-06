@@ -1,8 +1,16 @@
 export const apikeyMiddleware = (req, res, next) => {
-    const apiKey = req.headers['x-api-key']
+    
+  const apiKeyHeader = req.headers['apikey'] || req.headers['api-key'];
 
-    if (!apiKey || apiKey !== process.env.APIKEY){
-        return res.status(401).json({ message: "Unauthorized: Invalid API Key" })
-    }
-        next()
-        }
+  //console.log("---DIAGNOSTICO DE API KEY ---")
+  //console.log("Recibido desde HTTPie:", apiKeyHeader)
+  //console.log("Guardado en el .env: ", process.env.APIKEY)
+
+  if (!apiKeyHeader || apiKeyHeader !== process.env.APIKEY) {
+    return res.status(401).json({
+      message: "Unauthorized: Invalid API Key"
+    });
+  }
+
+  next();
+};
