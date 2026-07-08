@@ -47,7 +47,7 @@ const validate = (schema) => (req, res, next) => {
 // ENDPOINTS DE MESAS (/api/mesas)
 
 // GET /api/mesas -> Listar mesas (Público)
-restaurantRouter.get('/mesas', apikeyMiddleware, getMesas);
+restaurantRouter.get('/mesas', getMesas);
 
 // GET /api/mesas/:id -> Detalle de una mesa específica (Público)
 restaurantRouter.get('/mesas/:id', getMesaById);
