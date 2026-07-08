@@ -41,7 +41,10 @@ authRouter.post('/register', validate(registerSchema), async (req, res) => {
       data: { firstname, lastname, email, password: hashedPassword, phone, role: 'CLIENTE' }
     });
 
-    res.status(201).json({ success: true, data: newUser });
+    const {
+      password: _, ...userSinPassword} = newUser;
+      res.status(201).json({ success: true, data: userSinPassword });
+    
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
